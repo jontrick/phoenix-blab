@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BLAB">
+<title>Built Like A Badass</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#f5f0e8;--bg2:#eee8dc;--bg3:#e6dfd0;
+  --text:#1a1610;--text2:#4a3f2f;--text3:#8a7a60;
+  --gold:#c8963e;--border:#d4c8b0;--border2:#c0b498;
+  --green:#3a7d44;--orange:#d4682a;--red:#c44;
+  --font-d:'Georgia',serif;
+  --radius:12px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Helvetica Neue',Arial,sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* ── SCREENS ── */
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+
+/* ── AUTH SCREEN ── */
+#screen-auth{align-items:center;justify-content:center;padding:40px 24px;text-align:center;}
+.auth-logo{font-family:var(--font-d);font-size:42px;font-weight:900;text-transform:uppercase;color:var(--text);line-height:1;margin-bottom:6px;}
+.auth-sub{font-family:var(--font-d);font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:48px;}
+.auth-input{width:100%;padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:16px;margin-bottom:12px;outline:none;}
+.auth-input:focus{border-color:var(--gold);}
+.btn-gold{width:100%;padding:18px;background:var(--gold);border:none;border-radius:var(--radius);font-family:var(--font-d);font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#000;cursor:pointer;margin-bottom:12px;}
+.btn-outline{width:100%;padding:16px;background:transparent;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-d);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text2);cursor:pointer;margin-bottom:12px;}
+.auth-msg{font-size:13px;color:var(--text3);margin-top:8px;min-height:20px;}
+.auth-err{color:var(--red);}
+
+/* ── SETUP SCREEN ── */
+#screen-setup{padding:24px 20px 60px;}
+.setup-label{font-family:var(--font-d);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;display:block;}
+.setup-input{width:100%;padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font-d);font-size:26px;font-weight:700;margin-bottom:16px;outline:none;}
+.setup-input:focus{border-color:var(--gold);}
+.var-row{display:flex;gap:8px;margin-bottom:20px;}
+.var-btn{flex:1;padding:12px 6px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-d);font-size:11px;font-weight:700;text-transform:uppercase;color:var(--text2);cursor:pointer;}
+.var-btn.active{background:var(--gold);color:#000;border-color:var(--gold);}
+
+/* ── TODAY SCREEN ── */
+#screen-today{padding:0 0 80px;}
+.today-header{background:linear-gradient(180deg,var(--text) 0%,rgba(26,22,16,0.85) 100%);padding:20px 20px 24px;color:#fff;}
+.today-day{font-family:var(--font-d);font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+.today-title{font-family:var(--font-d);font-size:28px;font-weight:900;text-transform:uppercase;line-height:1.1;}
+.today-sub{font-size:12px;color:rgba(255,255,255,0.6);margin-top:6px;}
+.today-cards{padding:16px;}
+
+/* ── CARDS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--gold);border-radius:var(--radius);padding:16px;margin-bottom:10px;cursor:pointer;}
+.card-eyebrow{font-family:var(--font-d);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+.card-title{font-family:var(--font-d);font-size:22px;font-weight:900;text-transform:uppercase;color:var(--text);line-height:1.1;}
+.card-sub{font-size:12px;color:var(--text3);margin-top:4px;}
+.card-action{font-family:var(--font-d);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-top:10px;}
+.card-rest{border-left-color:var(--border2);cursor:default;}
+.card-done{border-left-color:var(--green);}
+
+/* ── SESSION SCREEN ── */
+#screen-session{padding:0 0 80px;}
+.session-header{padding:20px;border-bottom:1px solid var(--border);}
+.session-back{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-family:var(--font-d);font-size:12px;color:var(--text2);cursor:pointer;margin-bottom:14px;display:inline-block;}
+.session-eyebrow{font-family:var(--font-d);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;}
+.session-title{font-family:var(--font-d);font-size:26px;font-weight:900;text-transform:uppercase;color:var(--text);}
+.ex-list{padding:16px;}
+.ex-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;}
+.ex-num{font-family:var(--font-d);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:4px;}
+.ex-name{font-family:var(--font-d);font-size:18px;font-weight:900;text-transform:uppercase;color:var(--text);margin-bottom:8px;}
+.ex-badge{display:inline-block;font-family:var(--font-d);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);background:rgba(200,150,62,0.12);padding:3px 8px;border-radius:10px;margin-bottom:10px;}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border2);}
+.set-row:last-child{border-bottom:none;}
+.set-pct{font-size:12px;color:var(--text3);}
+.set-weight{font-family:var(--font-d);font-size:16px;font-weight:700;color:var(--text);}
+.set-reps{font-size:12px;color:var(--text3);}
+.set-amrap{color:var(--gold);font-weight:700;}
+.super-pair{border-left:3px solid var(--gold);padding-left:12px;margin-bottom:6px;}
+.super-label{font-family:var(--font-d);font-size:10px;font-weight:700;color:var(--gold);margin-bottom:2px;}
+.super-name{font-size:14px;font-weight:600;color:var(--text);}
+.super-reps{font-size:12px;color:var(--text3);}
+.note{background:var(--bg3);border-left:2px solid var(--gold);padding:10px 12px;border-radius:0 4px 4px 0;margin-top:10px;font-size:12px;color:var(--text3);line-height:1.6;}
+.ex-start{width:100%;padding:12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-d);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text2);cursor:pointer;margin-top:12px;}
+.ex-start.done{background:rgba(58,125,68,0.1);border-color:var(--green);color:var(--green);}
+.complete-btn{width:100%;padding:20px;background:var(--gold);border:none;border-radius:var(--radius);font-family:var(--font-d);font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#000;cursor:pointer;margin-top:16px;}
+
+/* ── WEEK SCREEN ── */
+#screen-week{padding:0 0 80px;}
+.week-header{padding:20px;border-bottom:1px solid var(--border);}
+.week-day-card{margin:0 16px 10px;padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);display:flex;align-items:center;gap:14px;}
+.week-day-card.next{border-color:var(--gold);}
+.week-day-card.done{border-left:3px solid var(--green);}
+.week-day-icon{font-family:var(--font-d);font-size:14px;font-weight:700;width:28px;text-align:center;}
+.week-day-icon.done{color:var(--green);}
+.week-day-icon.next{color:var(--gold);}
+.week-day-icon.pending{color:var(--text3);}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--border);display:flex;padding:8px 0 20px;z-index:100;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:6px 0;}
+.nav-icon{font-size:20px;opacity:0.5;}
+.nav-label{font-family:var(--font-d);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);}
+.nav-item.active .nav-icon{opacity:1;}
+.nav-item.active .nav-label{color:var(--gold);}
+
+/* ── WORKOUT SCREEN ── */
+#screen-workout{padding:0 0 80px;}
+.workout-header{padding:20px;border-bottom:1px solid var(--border);}
+.workout-body{padding:16px;}
+.pct-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;transition:border-color 0.2s;}
+.pct-card.current{border-color:var(--gold);border-left:3px solid var(--gold);}
+.pct-card.done-set{border-color:var(--green);opacity:0.7;}
+.pct-card.pending{opacity:0.4;}
+.pct-set-label{font-family:var(--font-d);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:4px;}
+.pct-ex-name{font-family:var(--font-d);font-size:18px;font-weight:900;text-transform:uppercase;color:var(--text);}
+.pct-weight{font-family:var(--font-d);font-size:32px;font-weight:900;color:var(--gold);}
+.pct-weight span{font-size:14px;color:var(--text3);}
+.pct-pct{font-size:11px;color:var(--text3);}
+.rep-input{width:100%;padding:12px;background:var(--bg);border:1px solid var(--gold);border-radius:var(--radius);color:var(--text);font-family:var(--font-d);font-size:22px;font-weight:700;text-align:center;margin-top:10px;outline:none;}
+.done-btn{width:100%;padding:14px;background:var(--gold);border:none;border-radius:var(--radius);font-family:var(--font-d);font-size:13px;font-weight:900;text-transform:uppercase;color:#000;cursor:pointer;margin-top:10px;}
+.rest-screen{text-align:center;padding:40px 20px;}
+.rest-time{font-family:var(--font-d);font-size:72px;font-weight:900;color:var(--gold);margin:16px 0;}
+.rest-actions{display:flex;gap:10px;margin-top:20px;}
+.rest-skip{flex:1;padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-d);font-size:13px;font-weight:700;text-transform:uppercase;color:var(--text2);cursor:pointer;}
+.rest-add{flex:0 0 80px;padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-d);font-size:13px;color:var(--text2);cursor:pointer;}
+.total-rep-target{font-family:var(--font-d);font-size:64px;font-weight:900;color:var(--text);text-align:center;line-height:1;}
+.total-rep-of{font-family:var(--font-d);font-size:14px;color:var(--text3);text-align:center;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;}
+.prog-bar{background:var(--bg3);border-radius:4px;height:8px;margin:16px 0;overflow:hidden;}
+.prog-bar-fill{background:var(--gold);height:8px;border-radius:4px;transition:width 0.4s;}
+.set-log{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;min-height:44px;text-align:center;font-family:var(--font-d);font-size:14px;color:var(--text2);margin-bottom:12px;}
+.log-row{display:flex;gap:10px;margin-bottom:12px;}
+.log-input{flex:1;padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:var(--font-d);font-size:22px;font-weight:700;text-align:center;outline:none;}
+.log-btn{flex:0 0 80px;padding:14px;background:var(--gold);border:none;border-radius:var(--radius);font-family:var(--font-d);font-size:13px;font-weight:900;text-transform:uppercase;color:#000;cursor:pointer;}
+.super-card-a{background:var(--bg2);border:2px solid var(--gold);border-radius:var(--radius);padding:14px;margin-bottom:8px;}
+.super-card-b{background:var(--bg2);border:2px solid var(--border2);border-radius:var(--radius);padding:14px;margin-bottom:8px;opacity:0.6;transition:all 0.2s;}
+.super-card-b.unlocked{border-color:var(--gold);opacity:1;}
+.super-card-b.done-b{border-color:var(--green);}
+.super-card-a.done-a{border-color:var(--green);}
+.super-ab{font-family:var(--font-d);font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px;}
+.super-ab.a{color:var(--gold);}
+.super-ab.b{color:var(--text3);}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:16px;}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--border2);}
+.dot.done-dot{background:var(--gold);}
+.dot.cur-dot{background:var(--orange);}
+.afap-mov{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border2);}
+.afap-mov:last-child{border-bottom:none;}
+.afap-mov-name{font-size:15px;font-weight:600;color:var(--text);}
+.afap-mov-reps{font-family:var(--font-d);font-size:14px;color:var(--text3);}
+.afap-done-btn{padding:10px 16px;background:var(--gold);border:none;border-radius:8px;font-family:var(--font-d);font-size:12px;font-weight:700;text-transform:uppercase;color:#000;cursor:pointer;}
+.afap-done-btn.ticked{background:var(--green);color:#fff;}
+.timer-elapsed{font-family:var(--font-d);font-size:48px;font-weight:900;color:var(--text);text-align:center;margin:12px 0;}
+.finish-btn{width:100%;padding:20px;background:var(--gold);border:none;border-radius:var(--radius);font-family:var(--font-d);font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:2px;color:#000;cursor:pointer;margin-top:16px;}
+.pr-badge{display:inline-block;background:var(--gold);color:#000;font-family:var(--font-d);font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;margin-left:8px;letter-spacing:1px;}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="screen-auth" class="screen active">
+  <div class="auth-logo">Built Like<br>A Badass</div>
+  <div class="auth-sub">DeFranco · 12 Week Programme</div>
+  <input id="auth-email" class="auth-input" type="email" placeholder="Email" autocomplete="email">
+  <input id="auth-password" class="auth-input" type="password" placeholder="Password">
+  <button class="btn-gold" onclick="authSignIn()">Sign In</button>
+  <div id="auth-msg" class="auth-msg"></div>
+</div>
+
+<!-- SETUP -->
+<div id="screen-setup" class="screen">
+  <div style="padding:20px 20px 0;">
+    <div style="font-family:var(--font-d);font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Programme Setup</div>
+    <div style="font-family:var(--font-d);font-size:28px;font-weight:900;text-transform:uppercase;margin-bottom:6px;">Your Maxes</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:24px;">Enter your TRUE 1-rep maxes. Every working set is calculated from these numbers.</div>
+  </div>
+  <div style="padding:0 20px;">
+    <label class="setup-label">Bench Press 1RM (kg)</label>
+    <input id="s-bench" class="setup-input" type="number" inputmode="decimal" placeholder="130">
+    <label class="setup-label">Back Squat 1RM (kg)</label>
+    <input id="s-squat" class="setup-input" type="number" inputmode="decimal" placeholder="150">
+    <label class="setup-label">Deadlift 1RM (kg)</label>
+    <input id="s-dead" class="setup-input" type="number" inputmode="decimal" placeholder="170">
+    <label class="setup-label">Chin-up Max Reps</label>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:6px;">Enter 0 — you establish this on Week 1 Day 3</div>
+    <input id="s-chin" class="setup-input" type="number" inputmode="numeric" placeholder="0">
+    <div style="margin-bottom:20px;">
+      <label class="setup-label">Day 2 Squat Variation</label>
+      <div class="var-row">
+        <button class="var-btn active" id="sq-free" onclick="setVar('sq','free',this)">Free Squat</button>
+        <button class="var-btn" id="sq-box" onclick="setVar('sq','box',this)">Box Squat</button>
+      </div>
+    </div>
+    <div style="margin-bottom:28px;">
+      <label class="setup-label">Day 4 Deadlift Variation</label>
+      <div class="var-row">
+        <button class="var-btn active" id="dl-conv" onclick="setVar('dl','conventional',this)">Conventional</button>
+        <button class="var-btn" id="dl-trap" onclick="setVar('dl','trap',this)">Trap Bar</button>
+        <button class="var-btn" id="dl-sumo" onclick="setVar('dl','sumo',this)">Sumo</button>
+      </div>
+    </div>
+    <button class="btn-gold" onclick="confirmSetup()">Start Week 1 →</button>
+  </div>
+</div>
+
+<!-- TODAY -->
+<div id="screen-today" class="screen">
+  <div class="today-header">
+    <div class="today-day" id="t-day">Thursday</div>
+    <div class="today-title" id="t-title">BLAB</div>
+    <div class="today-sub" id="t-sub">Week 1</div>
+  </div>
+  <div class="today-cards" id="t-cards"></div>
+</div>
+
+<!-- SESSION OVERVIEW -->
+<div id="screen-session" class="screen">
+  <div class="session-header">
+    <div class="session-back" onclick="navTo('today')">← Today</div>
+    <div class="session-eyebrow" id="sess-eyebrow">BLAB · Week 1 · Day 1</div>
+    <div class="session-title" id="sess-title">Upper Body</div>
+  </div>
+  <div class="ex-list" id="sess-exercises"></div>
+</div>
+
+<!-- WORKOUT (exercise renderer) -->
+<div id="screen-workout" class="screen">
+  <div class="workout-header">
+    <div class="session-back" onclick="navTo('session')">← Session</div>
+    <div class="session-eyebrow" id="wo-eyebrow">Exercise</div>
+    <div class="session-title" id="wo-title">Bench Press</div>
+  </div>
+  <div class="workout-body" id="wo-body"></div>
+</div>
+
+<!-- WEEK OVERVIEW -->
+<div id="screen-week" class="screen">
+  <div class="week-header">
+    <div class="session-back" onclick="navTo('today')">← Today</div>
+    <div class="session-eyebrow" id="week-eyebrow">BLAB · Week 1</div>
+    <div class="session-title">This Week</div>
+  </div>
+  <div style="height:16px;"></div>
+  <div id="week-days"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottom-nav" style="display:none;">
+  <div class="nav-item active" id="nav-today" onclick="navTo('today')">
+    <div class="nav-icon">⏱</div>
+    <div class="nav-label">Today</div>
+  </div>
+  <div class="nav-item" id="nav-week" onclick="navTo('week')">
+    <div class="nav-icon">📋</div>
+    <div class="nav-label">Week</div>
+  </div>
+  <div class="nav-item" id="nav-settings" onclick="navTo('settings')">
+    <div class="nav-icon">⚙</div>
+    <div class="nav-label">Settings</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// BLAB APP — Built Like A Badass
+// Clean standalone app. No AI. No weekly regen. Just the programme.
+// ═══════════════════════════════════════════════════════════════════
+
+var APP_VERSION = '1.0.0';
+var SUPABASE_URL = 'https://mxtowhccuqarszcwpbkq.supabase.co';
+var SUPABASE_KEY = 'sb_publishable_5iC8tqmf4TqhlbCwq7JYdg_QfJ4aDAV';
+
+// ── State ─────────────────────────────────────────────────────────
+var sb = null;
+var currentUser = null;
+var blabState = null; // loaded from localStorage
+var currentSession = null; // current session being viewed
+var currentExIdx = 0; // current exercise in workout
+var wodState = {}; // workout state
+var restInterval = null;
+
+// ── Init ──────────────────────────────────────────────────────────
+window.addEventListener('load', function(){
+  // Load Supabase
+  var s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+  s.onload = function(){
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    sb.auth.getSession().then(function(r){
+      if(r.data && r.data.session && r.data.session.user){
+        currentUser = r.data.session.user;
+        loadBlabState();
+      } else {
+        showScreen('auth');
+      }
+    });
+  };
+  document.head.appendChild(s);
+
+  // Register SW
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('/phoenix-blab/sw.js');
+  }
+});
+
+// ── Navigation ────────────────────────────────────────────────────
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  var el = document.getElementById('screen-'+name);
+  if(el) el.classList.add('active');
+  window.scrollTo(0,0);
+  var nav = document.getElementById('bottom-nav');
+  if(nav) nav.style.display = (name === 'auth' || name === 'setup') ? 'none' : 'flex';
+  // Update nav active state
+  ['today','week','settings'].forEach(function(t){
+    var n = document.getElementById('nav-'+t);
+    if(n) n.classList.toggle('active', t === name);
+  });
+}
+
+function navTo(name){
+  if(name === 'today') renderToday();
+  if(name === 'week') renderWeek();
+  showScreen(name);
+}
+
+// ── Auth ──────────────────────────────────────────────────────────
+function authSignIn(){
+  var email = document.getElementById('auth-email').value.trim();
+  var pass = document.getElementById('auth-password').value;
+  var msg = document.getElementById('auth-msg');
+  if(!email || !pass){ msg.textContent = 'Enter email and password.'; msg.className='auth-msg auth-err'; return; }
+  msg.textContent = 'Signing in...'; msg.className='auth-msg';
+  sb.auth.signInWithPassword({email:email, password:pass}).then(function(r){
+    if(r.error){ msg.textContent = r.error.message; msg.className='auth-msg auth-err'; return; }
+    currentUser = r.data.user;
+    loadBlabState();
+  });
+}
+
+// ── BLAB State ────────────────────────────────────────────────────
+function loadBlabState(){
+  // Always try localStorage first — immune to Supabase overwrites
+  try {
+    var raw = localStorage.getItem('blab_state_'+currentUser.id);
+    if(raw){
+      blabState = JSON.parse(raw);
+      if(blabState && blabState.active){
+        renderToday();
+        showScreen('today');
+        return;
+      }
+    }
+  } catch(_){}
+  // No state — show setup
+  showScreen('setup');
+}
+
+function saveBlabState(){
+  if(!currentUser || !blabState) return;
+  localStorage.setItem('blab_state_'+currentUser.id, JSON.stringify(blabState));
+  // Also save to Supabase profiles table as backup
+  try {
+    sb.from('profiles').upsert({
+      id: currentUser.id,
+      blab_state: blabState,
+      updated_at: new Date().toISOString()
+    });
+  } catch(_){}
+}
+
+// ── Setup ─────────────────────────────────────────────────────────
+var sqVar = 'free', dlVar = 'conventional';
+
+function setVar(type, val, btn){
+  if(type === 'sq'){
+    sqVar = val;
+    document.querySelectorAll('#sq-free,#sq-box').forEach(function(b){ b.classList.remove('active'); });
+  } else {
+    dlVar = val;
+    document.querySelectorAll('#dl-conv,#dl-trap,#dl-sumo').forEach(function(b){ b.classList.remove('active'); });
+  }
+  btn.classList.add('active');
+}
+
+function confirmSetup(){
+  var b = parseFloat(document.getElementById('s-bench').value);
+  var s = parseFloat(document.getElementById('s-squat').value);
+  var d = parseFloat(document.getElementById('s-dead').value);
+  var c = parseInt(document.getElementById('s-chin').value) || 0;
+  if(!b || !s || !d){ alert('Please enter all three 1-rep maxes.'); return; }
+  blabState = {
+    active: true,
+    week: 1,
+    last_completed_day: 0,
+    last_completed_date: null,
+    chin_max: c,
+    chin_established: c > 0,
+    squat_var: sqVar,
+    dl_var: dlVar,
+    maxes: { bench: b, squat: s, deadlift: d },
+    records: {},
+    log: []
+  };
+  saveBlabState();
+  renderToday();
+  showScreen('today');
+}
+
+// ── Weight calculator ─────────────────────────────────────────────
+function wp(maxKg, pct){
+  return Math.round((maxKg * pct / 100) / 2.5) * 2.5;
+}
+
+// ── Today Screen ──────────────────────────────────────────────────
+function renderToday(){
+  if(!blabState) return;
+  var now = new Date();
+  var days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  document.getElementById('t-day').textContent = days[now.getDay()] + ' · ' + now.toLocaleDateString('en-AU',{day:'numeric',month:'short',year:'numeric'});
+
+  var week = blabState.week || 1;
+  var lastDay = blabState.last_completed_day || 0;
+  var nextDay = lastDay === 0 ? 1 : (lastDay % 4) + 1;
+  var weekComplete = lastDay === 4;
+
+  document.getElementById('t-title').textContent = weekComplete ? 'Week ' + week + ' Complete' : 'Week ' + week + ' · Day ' + nextDay;
+  document.getElementById('t-sub').textContent = weekComplete ? 'All 4 sessions done' : ['','Upper Body','Lower Body','Upper Body — Chins','Deadlift + Power'][nextDay];
+
+  var cards = document.getElementById('t-cards');
+  cards.innerHTML = '';
+
+  if(weekComplete){
+    // Week complete card
+    cards.innerHTML =
+      '<div class="card" onclick="startNewWeek()">' +
+        '<div class="card-eyebrow">Week ' + week + ' Complete</div>' +
+        '<div class="card-title">Start Week ' + (week+1) + '</div>' +
+        '<div class="card-sub">All 4 sessions done. Tap to begin the next week.</div>' +
+        '<div class="card-action">Begin Week ' + (week+1) + ' →</div>' +
+      '</div>';
+    return;
+  }
+
+  // Check 48hr rule for Day 4 after Day 2
+  var canTrain = true;
+  var restMsg = '';
+  if(nextDay === 4 && lastDay === 2 && blabState.last_completed_date){
+    var last = new Date(blabState.last_completed_date);
+    var hrs = (now - last) / 3600000;
+    if(hrs < 47){
+      canTrain = false;
+      restMsg = 'Day 4 needs 48hrs after squats. ' + Math.ceil(47-hrs) + 'hrs to go.';
+    }
+  }
+
+  var dayLabels = ['','Upper Body','Lower Body','Upper Body — Chins','Deadlift + Power'];
+  var cardHtml = canTrain
+    ? '<div class="card" onclick="openSession(' + week + ',' + nextDay + ')">' +
+        '<div class="card-eyebrow">Week ' + week + ' · Day ' + nextDay + '</div>' +
+        '<div class="card-title">' + dayLabels[nextDay] + '</div>' +
+        '<div class="card-sub">Built Like A Badass</div>' +
+        '<div class="card-action">Start →</div>' +
+      '</div>'
+    : '<div class="card card-rest">' +
+        '<div class="card-eyebrow">Rest Required</div>' +
+        '<div class="card-title">Recovery Day</div>' +
+        '<div class="card-sub">' + restMsg + '</div>' +
+      '</div>';
+
+  cards.innerHTML = cardHtml +
+    '<div class="card" style="border-left-color:var(--border2);" onclick="navTo(\'week\')">' +
+      '<div class="card-eyebrow">This Week</div>' +
+      '<div class="card-title" style="font-size:16px;">View Week Plan</div>' +
+      '<div class="card-action">See all 4 days →</div>' +
+    '</div>';
+}
+
+function startNewWeek(){
+  blabState.week = (blabState.week || 1) + 1;
+  blabState.last_completed_day = 0;
+  blabState.last_completed_date = null;
+  saveBlabState();
+  renderToday();
+}
+
+// ── Week Screen ───────────────────────────────────────────────────
+function renderWeek(){
+  if(!blabState) return;
+  var week = blabState.week || 1;
+  var lastDay = blabState.last_completed_day || 0;
+  document.getElementById('week-eyebrow').textContent = 'BLAB · Week ' + week;
+  var labels = ['','Upper Body','Lower Body (Squat)','Upper Body (Chins)','Deadlift + Power'];
+  var container = document.getElementById('week-days');
+  container.innerHTML = '';
+  for(var d=1; d<=4; d++){
+    var done = d <= lastDay;
+    var next = d === lastDay + 1;
+    var div = document.createElement('div');
+    div.className = 'week-day-card' + (next?' next':'') + (done?' done':'');
+    div.innerHTML =
+      '<div class="week-day-icon ' + (done?'done':next?'next':'pending') + '">' + (done?'✓':next?'→':'○') + '</div>' +
+      '<div>' +
+        '<div style="font-family:var(--font-d);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text3);">Day ' + d + '</div>' +
+        '<div style="font-size:16px;font-weight:600;color:var(--text);">' + labels[d] + '</div>' +
+      '</div>' +
+      (next ? '<button onclick="openSession(' + week + ',' + d + ')" style="margin-left:auto;padding:10px 16px;background:var(--gold);border:none;border-radius:var(--radius);font-family:var(--font-d);font-size:12px;font-weight:700;text-transform:uppercase;color:#000;cursor:pointer;">Start</button>' : '');
+    container.appendChild(div);
+  }
+}
+
+// ── Session Screen ────────────────────────────────────────────────
+function openSession(week, day){
+  var sess = getSession(week, day);
+  if(!sess){ alert('Session data not available yet.'); return; }
+  currentSession = sess;
+  document.getElementById('sess-eyebrow').textContent = 'BLAB · Week ' + week + ' · Day ' + day;
+  document.getElementById('sess-title').textContent = sess.name;
+
+  var list = document.getElementById('sess-exercises');
+  list.innerHTML = '';
+  sess.exercises.forEach(function(ex, i){
+    var div = document.createElement('div');
+    div.className = 'ex-card';
+    div.id = 'ex-card-' + i;
+    div.innerHTML = buildExCard(ex, i, sess.exercises.length);
+    list.appendChild(div);
+  });
+
+  // Complete session button
+  var completeDiv = document.createElement('div');
+  completeDiv.style.padding = '0 0 16px';
+  completeDiv.innerHTML = '<button class="complete-btn" onclick="completeSession(' + week + ',' + day + ')">Complete Session ✓</button>';
+  list.appendChild(completeDiv);
+
+  showScreen('session');
+}
+
+function buildExCard(ex, idx, total){
+  var fmt = ex.format;
+  var badge = {percentage_sets:'Strength Sets',superset:'Superset',total_rep_goal:'Total Reps',afap:'Complex',interval:'Cardio',standard_sets:'Sets'}[fmt] || fmt;
+  var detail = '';
+
+  if(fmt === 'percentage_sets'){
+    detail = ex.sets.map(function(s){
+      return '<div class="set-row">' +
+        '<span class="set-pct">Set — ' + s.pct + '%</span>' +
+        '<span class="set-weight">' + s.kg + 'kg</span>' +
+        '<span class="set-reps' + (s.amrap?' set-amrap':'') + '">' + s.reps + (s.amrap?'+':'') + ' reps</span>' +
+      '</div>';
+    }).join('') + '<div style="font-size:11px;color:var(--text3);margin-top:8px;">Rest 3 min between sets</div>';
+  } else if(fmt === 'superset'){
+    detail = ex.movements.map(function(m,mi){
+      return '<div class="super-pair">' +
+        '<div class="super-label">' + (mi===0?'A':'B') + '</div>' +
+        '<div class="super-name">' + m.name + '</div>' +
+        '<div class="super-reps">' + m.reps + '</div>' +
+      '</div>';
+    }).join('') + '<div style="font-size:11px;color:var(--text3);margin-top:6px;">' + (ex.sets||3) + ' sets · Rest ' + (ex.rest||90) + 's after A+B</div>';
+  } else if(fmt === 'total_rep_goal'){
+    var target = ex.target || '?';
+    detail = ex.chin_test
+      ? '<div style="font-size:13px;color:var(--text2);">Test set today — do max reps, log the number.</div>'
+      : '<div style="font-family:var(--font-d);font-size:22px;font-weight:900;color:var(--gold);">' + target + ' total reps</div>';
+  } else if(fmt === 'afap'){
+    detail = ex.movements.map(function(m){ return '<div style="font-size:13px;color:var(--text2);padding:3px 0;">' + m.name + ' × ' + m.reps + '</div>'; }).join('') +
+      (ex.sets>1 ? '<div style="font-size:11px;color:var(--text3);margin-top:6px;">' + ex.sets + ' sets · Rest ' + (ex.rest||90) + 's between</div>' : '');
+  } else if(fmt === 'interval'){
+    detail = '<div style="font-size:14px;color:var(--text2);">1.6km run · Count up timer · Record time</div>';
+  } else if(fmt === 'standard_sets'){
+    detail = '<div style="font-family:var(--font-d);font-size:20px;font-weight:700;color:var(--text);">' + (ex.sets||3) + ' × ' + (ex.reps||10) + '</div>';
+  }
+
+  var note = ex.note ? '<div class="note">' + ex.note + '</div>' : '';
+
+  return '<div class="ex-num">Exercise ' + (idx+1) + ' of ' + total + '</div>' +
+    '<div class="ex-name">' + ex.name + '</div>' +
+    '<div class="ex-badge">' + badge + '</div>' +
+    detail + note +
+    '<button class="ex-start" onclick="startExercise(' + idx + ')">Start →</button>';
+}
+
+// ── Exercise Launcher ─────────────────────────────────────────────
+function startExercise(idx){
+  if(!currentSession) return;
+  var ex = currentSession.exercises[idx];
+  currentExIdx = idx;
+  wodState = {ex:ex, restSec:0, resting:false, sets:[], total:0, setNum:1, doneIdx:-1, elapsed:0};
+  document.getElementById('wo-eyebrow').textContent = currentSession.name;
+  document.getElementById('wo-title').textContent = ex.name;
+  renderWorkout();
+  showScreen('workout');
+  // Start elapsed timer
+  if(restInterval) clearInterval(restInterval);
+  restInterval = setInterval(function(){
+    if(!wodState.resting) wodState.elapsed++;
+    else {
+      wodState.restSec = Math.max(0, wodState.restSec - 1);
+      var el = document.getElementById('rest-countdown');
+      if(el) el.textContent = formatTime(wodState.restSec);
+      if(wodState.restSec <= 0){
+        wodState.resting = false;
+        renderWorkout();
+      }
+    }
+    var et = document.getElementById('elapsed-timer');
+    if(et) et.textContent = formatTime(wodState.elapsed);
+  }, 1000);
+}
+
+function formatTime(sec){
+  var m = Math.floor(sec/60), s = sec%60;
+  return m + ':' + (s<10?'0':'') + s;
+}
+
+function renderWorkout(){
+  var ex = wodState.ex;
+  var body = document.getElementById('wo-body');
+  if(!body) return;
+  var fmt = ex.format;
+
+  if(wodState.resting){
+    body.innerHTML = '<div class="rest-screen">' +
+      '<div style="font-family:var(--font-d);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);">Rest</div>' +
+      '<div class="rest-time" id="rest-countdown">' + formatTime(wodState.restSec) + '</div>' +
+      '<div style="font-size:12px;color:var(--text3);">Set ' + (wodState.setNum) + ' next</div>' +
+      '<div class="rest-actions">' +
+        '<button class="rest-skip" onclick="skipRest()">Skip Rest</button>' +
+        '<button class="rest-add" onclick="addRest(30)">+30s</button>' +
+      '</div>' +
+    '</div>' +
+    '<div style="text-align:center;font-family:var(--font-d);font-size:12px;color:var(--text3);">Elapsed: <span id="elapsed-timer">' + formatTime(wodState.elapsed) + '</span></div>';
+    return;
+  }
+
+  if(fmt === 'percentage_sets') renderPctSets(ex);
+  else if(fmt === 'total_rep_goal') renderTotalRep(ex);
+  else if(fmt === 'superset') renderSuperset(ex);
+  else if(fmt === 'afap') renderAfap(ex);
+  else if(fmt === 'standard_sets') renderStandardSets(ex);
+  else if(fmt === 'interval') renderInterval(ex);
+  else body.innerHTML = '<div style="padding:20px;font-size:14px;color:var(--text2);">' + ex.name + '</div><button class="finish-btn" onclick="finishExercise()">Done ✓</button>';
+}
+
+function renderPctSets(ex){
+  var body = document.getElementById('wo-body');
+  var cur = wodState.setNum - 1;
+  var allDone = cur >= ex.sets.length;
+  var html = '<div style="margin-bottom:12px;text-align:center;font-family:var(--font-d);font-size:11px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;">Rest 3 min between sets</div>';
+  // Dots
+  html += '<div class="dots">';
+  ex.sets.forEach(function(_,i){ html += '<div class="dot' + (i<cur?' done-dot':i===cur?' cur-dot':'') + '"></div>'; });
+  html += '</div>';
+  // Set cards
+  ex.sets.forEach(function(s,i){
+    var isDone = i < cur;
+    var isCur = i === cur;
+    html += '<div class="pct-card' + (isCur?' current':isDone?' done-set':' pending') + '">' +
+      '<div class="pct-set-label">Set ' + (i+1) + ' of ' + ex.sets.length + '</div>' +
+      '<div class="pct-ex-name">' + ex.name + '</div>' +
+      '<div class="pct-weight">' + s.kg + '<span>kg</span></div>' +
+      '<div class="pct-pct">' + s.pct + '% × ' + s.reps + (s.amrap?'+':'') + ' reps</div>';
+    if(isCur && !allDone){
+      if(s.amrap){
+        html += '<div style="font-size:11px;color:var(--text3);margin-top:8px;margin-bottom:6px;">Log reps completed (aim for ' + s.reps + '+)</div>' +
+          '<input type="number" inputmode="numeric" id="pct-rep-input" class="rep-input" placeholder="' + s.reps + '">' +
+          '<button class="done-btn" onclick="pctDone()">Done</button>';
+      } else {
+        html += '<button class="done-btn" onclick="pctDone()">Done — ' + s.reps + ' reps</button>';
+      }
+    } else if(isDone){
+      var logged = wodState.sets[i];
+      var pr = logged && s.amrap && logged > s.reps;
+      html += '<div style="margin-top:6px;font-family:var(--font-d);font-size:13px;color:var(--green);">✓ ' + (logged||s.reps) + ' reps' + (pr?'<span class="pr-badge">PR 🏆</span>':'') + '</div>';
+    }
+    html += '</div>';
+  });
+  if(allDone) html += '<button class="finish-btn" onclick="finishExercise()">Complete ✓</button>';
+  html += '<div style="text-align:center;margin-top:12px;font-family:var(--font-d);font-size:12px;color:var(--text3);">Elapsed: <span id="elapsed-timer">' + formatTime(wodState.elapsed) + '</span></div>';
+  body.innerHTML = html;
+}
+
+function pctDone(){
+  var ex = wodState.ex;
+  var cur = wodState.setNum - 1;
+  var s = ex.sets[cur];
+  var reps = s.amrap ? (parseInt(document.getElementById('pct-rep-input').value)||s.reps) : s.reps;
+  wodState.sets[cur] = reps;
+  // Save record if amrap
+  if(s.amrap && blabState){
+    var key = ex.name + '_' + s.pct;
+    if(!blabState.records) blabState.records = {};
+    if(!blabState.records[key] || reps > blabState.records[key]) blabState.records[key] = reps;
+    saveBlabState();
+  }
+  if(cur < ex.sets.length - 1){
+    wodState.setNum++;
+    wodState.resting = true;
+    wodState.restSec = 180; // 3 min
+  } else {
+    wodState.setNum = ex.sets.length + 1;
+  }
+  renderWorkout();
+}
+
+function renderTotalRep(ex){
+  var body = document.getElementById('wo-body');
+  var target = ex.target || 0;
+  var total = wodState.total || 0;
+  var sets = wodState.sets || [];
+  var pct = target ? Math.min(100, Math.round(total/target*100)) : 0;
+  var done = total >= target && target > 0;
+  var setLog = sets.length ? sets.join(' + ') : '—';
+  body.innerHTML =
+    '<div style="text-align:center;padding:20px 0;">' +
+      '<div class="total-rep-target" style="color:' + (done?'var(--gold)':'var(--text)') + '">' + total + '</div>' +
+      '<div class="total-rep-of">of ' + (target||'?') + ' total reps</div>' +
+    '</div>' +
+    '<div class="prog-bar"><div class="prog-bar-fill" style="width:' + pct + '%"></div></div>' +
+    '<div class="set-log">' + setLog + '</div>' +
+    (!done ? '<div class="log-row">' +
+      '<input type="number" inputmode="numeric" id="tr-input" class="log-input" placeholder="Reps this set">' +
+      '<button class="log-btn" onclick="trLog()">Log</button>' +
+    '</div>' +
+    '<div style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:16px;">Rest as needed. Don\'t fail on first set.</div>' : '') +
+    '<button class="finish-btn" onclick="' + (ex.chin_test ? 'chinTestDone()' : 'finishExercise()') + '">' + (done?'Complete ✓':'Finish') + '</button>' +
+    '<div style="text-align:center;margin-top:10px;font-family:var(--font-d);font-size:12px;color:var(--text3);">Elapsed: <span id="elapsed-timer">' + formatTime(wodState.elapsed) + '</span></div>';
+}
+
+function trLog(){
+  var inp = document.getElementById('tr-input');
+  var r = parseInt(inp && inp.value) || 0;
+  if(r <= 0) return;
+  wodState.sets = wodState.sets || [];
+  wodState.sets.push(r);
+  wodState.total = (wodState.total||0) + r;
+  if(inp) inp.value = '';
+  renderWorkout();
+}
+
+function chinTestDone(){
+  var total = wodState.total || 0;
+  if(total > 0 && blabState){
+    blabState.chin_max = total;
+    blabState.chin_established = true;
+    saveBlabState();
+    alert('Chin-up max set: ' + total + ' reps. All future targets calculated from this.');
+  }
+  finishExercise();
+}
+
+function renderSuperset(ex){
+  var body = document.getElementById('wo-body');
+  var ss = wodState.superState;
+  if(!ss){
+    ss = {set:1, total:ex.sets||3, aOk:false, bOk:false};
+    wodState.superState = ss;
+  }
+  var allDone = ss.set > ss.total;
+  // Dots
+  var dots = '<div class="dots">';
+  for(var i=1;i<=ss.total;i++) dots += '<div class="dot' + (i<ss.set?' done-dot':i===ss.set?' cur-dot':'') + '"></div>';
+  dots += '</div>';
+  body.innerHTML = dots +
+    '<div style="font-size:11px;color:var(--text3);text-align:center;margin-bottom:16px;letter-spacing:1px;">Set ' + Math.min(ss.set,ss.total) + ' of ' + ss.total + ' · Rest ' + (ex.rest||90) + 's after A+B</div>' +
+    '<div class="super-card-a' + (ss.aOk?' done-a':'') + '">' +
+      '<div class="super-ab a">A</div>' +
+      '<div class="super-name">' + ex.movements[0].name + '</div>' +
+      '<div class="super-reps">' + ex.movements[0].reps + ' reps</div>' +
+      (!ss.aOk && !allDone ? '<button class="done-btn" style="margin-top:10px;" onclick="superDone(\'a\')">Done A</button>' : (ss.aOk ? '<div style="color:var(--green);font-size:13px;margin-top:6px;">✓</div>' : '')) +
+    '</div>' +
+    '<div class="super-card-b' + (ss.aOk&&!ss.bOk?' unlocked':'') + (ss.bOk?' done-b':'') + '">' +
+      '<div class="super-ab b">B</div>' +
+      '<div class="super-name">' + ex.movements[1].name + '</div>' +
+      '<div class="super-reps">' + ex.movements[1].reps + ' reps</div>' +
+      (ss.aOk && !ss.bOk && !allDone ? '<button class="done-btn" style="margin-top:10px;" onclick="superDone(\'b\')">Done B</button>' : (ss.bOk ? '<div style="color:var(--green);font-size:13px;margin-top:6px;">✓</div>' : '')) +
+    '</div>' +
+    (allDone ? '<button class="finish-btn" onclick="finishExercise()">Complete ✓</button>' : '') +
+    '<div style="text-align:center;margin-top:10px;font-family:var(--font-d);font-size:12px;color:var(--text3);">Elapsed: <span id="elapsed-timer">' + formatTime(wodState.elapsed) + '</span></div>';
+}
+
+function superDone(which){
+  var ss = wodState.superState;
+  var ex = wodState.ex;
+  if(which === 'a'){ ss.aOk = true; }
+  else if(which === 'b' && ss.aOk){
+    ss.bOk = true;
+    ss.set++;
+    if(ss.set <= ss.total){
+      ss.aOk = false; ss.bOk = false;
+      wodState.resting = true;
+      wodState.restSec = ex.rest || 90;
+    }
+  }
+  renderWorkout();
+}
+
+function renderAfap(ex){
+  var body = document.getElementById('wo-body');
+  var setNum = wodState.setNum || 1;
+  var totalSets = ex.sets || 1;
+  var doneIdx = typeof wodState.doneIdx !== 'undefined' ? wodState.doneIdx : -1;
+  var movs = ex.movements;
+  var repsPerSet = ex.reps_per_set;
+  var curReps = repsPerSet ? repsPerSet[setNum-1] : null;
+  var movsHtml = movs.map(function(m,i){
+    var done = i <= doneIdx;
+    var reps = curReps || m.reps;
+    return '<div class="afap-mov">' +
+      '<div>' +
+        '<div class="afap-mov-name">' + m.name + '</div>' +
+        '<div class="afap-mov-reps">' + reps + ' reps</div>' +
+      '</div>' +
+      '<button class="afap-done-btn' + (done?' ticked':'') + '" onclick="afapTick(' + i + ')">' + (done?'✓':'Done') + '</button>' +
+    '</div>';
+  }).join('');
+  body.innerHTML =
+    (totalSets > 1 ? '<div style="text-align:center;font-family:var(--font-d);font-size:13px;color:var(--gold);margin-bottom:12px;font-weight:700;">Set ' + setNum + ' of ' + totalSets + (curReps?' · '+curReps+' reps each':'') + '</div>' : '') +
+    '<div class="timer-elapsed" id="elapsed-timer">' + formatTime(wodState.elapsed) + '</div>' +
+    movsHtml;
+}
+
+function afapTick(i){
+  if(i !== (typeof wodState.doneIdx !== 'undefined' ? wodState.doneIdx : -1) + 1) return;
+  wodState.doneIdx = i;
+  var ex = wodState.ex;
+  var movs = ex.movements;
+  var setNum = wodState.setNum || 1;
+  var totalSets = ex.sets || 1;
+  if(wodState.doneIdx >= movs.length - 1){
+    if(setNum < totalSets){
+      wodState.setNum = setNum + 1;
+      wodState.doneIdx = -1;
+      wodState.resting = true;
+      wodState.restSec = ex.rest || 90;
+    } else {
+      document.getElementById('wo-body').innerHTML += '<button class="finish-btn" onclick="finishExercise()">Complete ✓</button>';
+      return;
+    }
+  }
+  renderWorkout();
+}
+
+function renderStandardSets(ex){
+  var body = document.getElementById('wo-body');
+  body.innerHTML =
+    '<div style="text-align:center;padding:30px 0;">' +
+      '<div style="font-family:var(--font-d);font-size:64px;font-weight:900;color:var(--gold);">' + (ex.sets||3) + '<span style="font-size:24px;color:var(--text3);">×</span>' + (ex.reps||10) + '</div>' +
+      '<div style="font-family:var(--font-d);font-size:12px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:8px;">Sets × Reps</div>' +
+    '</div>' +
+    (ex.note ? '<div class="note" style="margin:0 0 20px;">' + ex.note + '</div>' : '') +
+    '<div style="text-align:center;font-family:var(--font-d);font-size:12px;color:var(--text3);margin-bottom:16px;">Elapsed: <span id="elapsed-timer">' + formatTime(wodState.elapsed) + '</span></div>' +
+    '<button class="finish-btn" onclick="finishExercise()">Complete ✓</button>';
+}
+
+function renderInterval(ex){
+  var body = document.getElementById('wo-body');
+  body.innerHTML =
+    '<div style="text-align:center;padding:30px 0;">' +
+      '<div style="font-family:var(--font-d);font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px;">1.6km Run</div>' +
+      '<div class="timer-elapsed" id="elapsed-timer">' + formatTime(wodState.elapsed) + '</div>' +
+      '<div style="font-size:12px;color:var(--text3);">Time elapsed</div>' +
+    '</div>' +
+    (ex.note ? '<div class="note" style="margin:0 0 20px;">' + ex.note + '</div>' : '') +
+    '<button class="finish-btn" onclick="logRunFinish()">Finished — Log Time</button>';
+}
+
+function logRunFinish(){
+  var t = wodState.elapsed;
+  if(blabState){
+    if(!blabState.records) blabState.records = {};
+    var key = '1.6km_run';
+    var prev = blabState.records[key];
+    blabState.records[key] = t;
+    saveBlabState();
+    var msg = 'Time: ' + formatTime(t);
+    if(prev){ msg += prev > t ? '\n🏆 New PB! Previous: ' + formatTime(prev) : '\nPrevious best: ' + formatTime(prev); }
+    alert(msg);
+  }
+  finishExercise();
+}
+
+function skipRest(){ wodState.resting=false; wodState.restSec=0; renderWorkout(); }
+function addRest(s){ wodState.restSec=(wodState.restSec||0)+s; var el=document.getElementById('rest-countdown'); if(el)el.textContent=formatTime(wodState.restSec); }
+
+function finishExercise(){
+  if(restInterval){ clearInterval(restInterval); restInterval=null; }
+  // Mark exercise done in session card
+  var card = document.getElementById('ex-card-' + currentExIdx);
+  if(card){
+    var btn = card.querySelector('.ex-start');
+    if(btn){ btn.textContent = '✓ Done'; btn.className = 'ex-start done'; }
+  }
+  showScreen('session');
+}
+
+// ── Complete Session ──────────────────────────────────────────────
+function completeSession(week, day){
+  if(!blabState) return;
+  blabState.last_completed_day = day;
+  blabState.last_completed_date = new Date().toISOString();
+  if(!blabState.log) blabState.log = [];
+  blabState.log.push({week:week, day:day, date:blabState.last_completed_date});
+  saveBlabState();
+  renderToday();
+  showScreen('today');
+}
+
+// ── BLAB Programme Data ──────────────────────────────────────────
+// All 12 weeks. Weights calculated from blabState.maxes at runtime.
+function getSession(week, day){
+  if(!blabState || !blabState.maxes) return null;
+  var B = blabState.maxes.bench;
+  var S = blabState.maxes.squat;
+  var D = blabState.maxes.deadlift;
+  var C = blabState.chin_max || 0;
+  var sq = blabState.squat_var==='box' ? 'Box Squat' : 'Back Squat';
+  var dl = blabState.dl_var==='trap' ? 'Trap Bar Deadlift' : blabState.dl_var==='sumo' ? 'Sumo Deadlift' : 'Conventional Deadlift';
+
+  // Percentage schemes
+  var bench = {
+    1:[[72.5,8,false],[77.5,6,false],[82.5,4,true]],
+    2:[[75,7,false],[80,5,false],[85,3,true]],
+    3:[[77.5,6,false],[82.5,4,false],[90,2,true]],
+    4:[[80,5,false],[85,3,false],[95,1,true]],
+    5:[[50,5,false],[60,5,false]],
+    6:[[72.5,8,false],[77.5,6,false],[82.5,4,true]],
+    7:[[75,7,false],[80,5,false],[85,3,true]],
+    8:[[77.5,6,false],[82.5,4,false],[90,2,true]],
+    9:[[80,5,false],[85,3,false],[95,1,true]],
+    10:[[50,5,false],[60,5,false]],
+    11:[[80,4,false],[87.5,2,false],[92.5,1,false],[97.5,1,false],[102,1,true]],
+    12:'max_test'
+  };
+  var lower = {
+    1:[[72.5,8,false],[77.5,6,false],[82.5,4,false]],
+    2:[[75,7,false],[80,5,false],[85,3,false]],
+    3:[[77.5,6,false],[82.5,4,false],[90,2,false]],
+    4:[[80,5,false],[85,3,false],[95,1,false]],
+    5:[[50,5,false],[60,5,false]],
+    6:[[72.5,8,false],[77.5,6,false],[82.5,4,true]],
+    7:[[75,7,false],[80,5,false],[85,3,true]],
+    8:[[77.5,6,false],[82.5,4,false],[90,2,true]],
+    9:[[80,5,false],[85,3,false],[95,1,true]],
+    10:[[50,5,false],[60,5,false]],
+    11:[[80,4,false],[87.5,2,false],[92.5,1,false],[97.5,1,false],[102,1,true]],
+    12:'none'
+  };
+
+  function makeSets(scheme, maxKg){
+    if(!scheme || scheme === 'max_test' || scheme === 'none') return [];
+    return scheme.map(function(s){ return {pct:s[0], kg:wp(maxKg,s[0]), reps:s[1], amrap:s[2]}; });
+  }
+
+  function chinTarget(pct){ return C > 0 ? C + Math.round(C*pct/100) : 0; }
+
+  var w = week, d = day;
+
+  // ── DAY 1: UPPER BODY ──
+  if(d === 1){
+    var isDeload = (w===5||w===10);
+    if(w === 12){
+      return {name:'Upper Body — Test', week:w, day:d, exercises:[
+        {name:'Bench Press — Max Rep Test', format:'total_rep_goal', target:0, note:'Choose 84kg (185lbs) or 102kg (225lbs). Warm up properly. 1 set max reps.'},
+        {name:'BW Inverted Row', format:'standard_sets', sets:2, reps:'Max (stop when chest no longer touches bar)'},
+        {name:'Barbell Overhead Shrugs', format:'standard_sets', sets:3, reps:15},
+        {name:'BeZercher Complex', format:'afap', sets:5, rest:60, reps_per_set:[10,9,8,7,6], movements:[{name:'Zercher Squats',reps:10},{name:'Zercher Reverse Lunges',reps:10},{name:'Curl to Press',reps:10},{name:'RDLs',reps:10},{name:'Bent Rows',reps:10}]}
+      ]};
+    }
+    var complexSets = [0,2,3,4,4,1,3,4,5,3,1,4][w] || 2;
+    var complexRest = (w===4||w>=6) ? 60 : 90;
+    var exercises = [
+      {name:'Bench Press', format:'percentage_sets', sets:makeSets(bench[w],B)},
+      {name:w<=2?'Flat DB Press':w<=4?'Incline DB Press':w<=7?'Offset Med Ball Push-ups':'Alternate DB Bench', format:'max_reps_sets', sets:2, reps:'Max Reps', note:'Choose a weight you can get 20-25 reps set 1. Same weight both sets.'}
+    ];
+    if(!isDeload){
+      if(w<=2) exercises.push({name:'Cable Rows / Tricep Pushdowns', format:'superset', sets:4, rest:90, movements:[{name:'Seated Cable Rows (overhand)',reps:'15'},{name:'Cable Tricep Pushdowns',reps:'15'}]});
+      else if(w<=4) exercises.push({name:'1-Arm DB Rows / Tricep Rope Pushdowns', format:'superset', sets:4, rest:90, movements:[{name:'Bent-over 1-Arm DB Rows',reps:'10 each'},{name:'Tricep Rope Pushdowns',reps:'10'}]});
+      else exercises.push({name:'Cable Rows / Lying DB Tricep Extensions', format:'superset', sets:w<=7?3:4, rest:90, movements:[{name:'Seated Cable Rows (Double-D handle)',reps:'12'},{name:'Lying DB Tricep Extensions',reps:'12'}]});
+      if(w<=2) exercises.push({name:'DB Shrugs / DB Lateral Raises', format:'superset', sets:3, rest:90, movements:[{name:'DB Shrugs (2-sec holds)',reps:'15'},{name:'DB Lateral Raises',reps:'15'}]});
+      else if(w<=4) exercises.push({name:'BB Shrugs / Rear Delt Flyes', format:'superset', sets:3, rest:90, movements:[{name:'BB Shrugs (2-sec holds)',reps:'10'},{name:'Incline Rear Delt Flyes (pinkies up)',reps:'12'}]});
+      else exercises.push({name:'Cable Face Pull / Zottman Curls', format:'superset', sets:3, rest:90, movements:[{name:'Cable Face Pull (2-sec hold)',reps:'12'},{name:'Zottman Curls',reps:'12'}]});
+    }
+    var complexMovs = w<=9
+      ? [{name:'Deadlifts',reps:10},{name:'Bent Rows',reps:10},{name:'Hang Cleans',reps:10},{name:'Push Press',reps:10},{name:'Back Squats',reps:10}]
+      : [{name:'Zercher Squats',reps:10},{name:'Zercher Reverse Lunges',reps:10},{name:'Curl to Press',reps:10},{name:'RDLs',reps:10},{name:'Bent Rows',reps:10}];
+    exercises.push({name:w<=9?'Barbell Complex':'BeZercher Complex', format:'afap', sets:complexSets, rest:complexRest, movements:complexMovs, note:'Don\'t put the bar down. Complete all movements then rest.'});
+    return {name:'Upper Body', week:w, day:d, exercises:exercises};
+  }
+
+  // ── DAY 2: LOWER BODY (SQUAT) ──
+  if(d === 2){
+    var isDeload2 = (w===5||w===10);
+    var exercises2 = [];
+    if(w<=2||isDeload2) exercises2.push({name:'DB Squat Jumps', format:'standard_sets', sets:isDeload2?2:4, reps:6, note:'Hold '+(w===2?'7kg':'5kg')+' DBs. Full squat, explosive jump, soft landing.'});
+    else if(w<=4) exercises2.push({name:'Bulgarian Split Squat Jumps', format:'standard_sets', sets:w===3?4:5, reps:'5 each leg'+(w===4?' holding 2.5kg DBs':''), note:'BW only weeks 3.'});
+    else exercises2.push({name:'Kneeling Jumps', format:'standard_sets', sets:w<=7?4:3, reps:5, note:'Drop to knees, explode up, land softly. CNS activation.'});
+    exercises2.push({name:sq, format:'percentage_sets', sets:makeSets(lower[w],S), note: w<=5 ? 'No max effort on final set — run follows.' : null});
+    if(!isDeload2){
+      if(w<=2) exercises2.push({name:'45° Back Raises / MB Twists', format:'superset', sets:3, rest:90, movements:[{name:'45° Back Raises (hold plate)',reps:'15'},{name:'Seated MB Twists (feet off floor)',reps:'20 each'}]});
+      else if(w<=4) exercises2.push({name:'Stability Ball Curls / Spread Eagle Sit-ups', format:'superset', sets:3, rest:90, movements:[{name:'Stability Ball Hamstring Curls',reps:'15'},{name:'Weighted Spread Eagle Sit-ups',reps:'15'}]});
+      else if(w<=9) exercises2.push({name:'Hip Thrust / Stability Ball Plank', format:'superset', sets:3, rest:90, movements:[{name:'Supine Hip Thrust (shoulders+feet elevated)',reps:'12'},{name:'Stability Ball Plank (ball under arms)',reps:'30s'}]});
+      else exercises2.push({name:'Single Leg Hip Thrust / DB Side Bends', format:'superset', sets:3, rest:90, movements:[{name:'Single Leg Supine Hip Thrust',reps:'10 each'},{name:'DB Side Bends',reps:'15 each'}]});
+      if(w<=4) exercises2.push({name:'Alternating Forward Lunge', format:'standard_sets', sets:2, reps:(w<=2?'45s':'60s')+' continuous', note:'Hold DBs. Keep moving for the full time.'});
+      else if(w<=9) exercises2.push({name:'DB Reverse Lunge', format:'standard_sets', sets:2, reps:'10 each leg (front foot elevated)'});
+      else exercises2.push({name:'Low Box Heel Touches', format:'standard_sets', sets:2, reps:'12 each leg'});
+    }
+    exercises2.push(isDeload2
+      ? {name:'Steady State Cardio', format:'interval', note:'20-30 min easy walk, bike or elliptical. 60-70% max HR.'}
+      : (w<=5 ? {name:'1.6km Run', format:'interval', note:'Record your time. Beat it next week.'} : {name:'Tabata Jump Rope', format:'standard_sets', sets:1, reps:(w<=7?'8-10':w<=9?'10-14':'Max')+' rounds (20s on / 10s off)', note:'Push hard on the 20s. Full stop on 10s.'})
+    );
+    return {name:'Lower Body — '+sq, week:w, day:d, exercises:exercises2};
+  }
+
+  // ── DAY 3: UPPER BODY (CHINS) ──
+  if(d === 3){
+    var isDeload3 = (w===5||w===10);
+    var chinPcts = [0,50,50,60,70,50,60,60,70,70,50,80,0];
+    var target = C > 0 ? chinTarget(chinPcts[w]) : 0;
+    var exercises3 = [
+      {name:'Chin-ups', format:'total_rep_goal', target:target, chin_test:C===0,
+       note: C===0 ? 'Establish your max today — 1 all-out set. App will calculate all future targets.' : 'Target '+target+' total reps. Break into sets, rest as needed.'}
+    ];
+    if(!isDeload3){
+      if(w<=2) exercises3.push({name:'Lat Pulldowns / DB Military Press', format:'superset', sets:2, rest:90, movements:[{name:'Front Lat Pulldowns (wide overhand)',reps:'Max reps'},{name:'Standing DB Military Press',reps:'Max reps'}]});
+      else if(w<=4) exercises3.push({name:'Lat Pulldowns (neutral) / DB Military Press (neutral)', format:'superset', sets:2, rest:90, movements:[{name:'Front Lat Pulldowns (neutral grip)',reps:'Max reps'},{name:'Standing DB Military Press (neutral grip)',reps:'Max reps'}]});
+      else if(w<=9) exercises3.push({name:'Rest-Pause Eccentric Lat Pulldowns', format:'standard_sets', sets:1, reps:'1 extended set', note:'3-sec eccentric, rest-pause protocol. Wide overhand. Push until failure.'});
+      else exercises3.push({name:'1-Arm Eccentric Lat Pulldowns / DB Side Press', format:'superset', sets:2, rest:90, movements:[{name:'1-Arm 3-Sec Eccentric Pulldowns',reps:'12 each'},{name:'Standing DB Side Press',reps:'12 each'}]});
+      if(w<=2) exercises3.push({name:'Rolling Tricep Extensions / Hammer Curls', format:'superset', sets:w===2?5:4, rest:90, movements:[{name:'Rolling Tricep Extensions',reps:'8'},{name:'Hammer Curls (both arms)',reps:'8'}]});
+      else if(w<=4) exercises3.push({name:'1-Arm Cable Rear Delt Flyes', format:'standard_sets', sets:4, reps:'10 each arm'});
+      else if(w<=5) exercises3.push({name:'Modified Arnold Press', format:'standard_sets', sets:3, reps:'10'});
+      else exercises3.push({name:'Arnold Press / DB Cleans', format:'superset', sets:3, rest:90, movements:[{name:'Standing DB Modified Arnold Press',reps:'8-10'},{name:'Incline DB Cleans',reps:'10'}]});
+      if(w>=3 && w<=4) exercises3.push({name:'Run the Rack DB Curls', format:'standard_sets', sets:1, reps:'1 descending set', note:'Example: 20kg×8 → 15kg×8 → 10kg×8 → 7.5kg×8. No rest between drops.'});
+      exercises3.push({name:'Core Circuit', format:'afap', sets:isDeload3?1:2, rest:60,
+        movements: w<=2||isDeload3
+          ? [{name:'Toe Touches',reps:20},{name:'Bicycle',reps:'30 total'},{name:'Side Plank',reps:'30s each side'}]
+          : [{name:'Sprinter Sit-ups',reps:20},{name:'V-ups',reps:15},{name:'Hip-ups',reps:15},{name:'Toe Touches',reps:15}]
+      });
+    }
+    if(w<=9){
+      exercises3.push({name:'100 Push-ups', format:'total_rep_goal', target:100, timed:true, note:'As fast as possible. Record your time. Beat it each week.'});
+    } else {
+      exercises3.push({name:'Barbell Push-ups — Descending '+(w===11?'20':'21')+' to 1', format:'standard_sets', sets:1, reps:'From '+(w===11?'20':'21')+' down to 1. Minimal rest.', note:'18 reps, then 17, 16... down to 1. Rest as little as needed.'});
+    }
+    return {name:'Upper Body — Chins', week:w, day:d, exercises:exercises3};
+  }
+
+  // ── DAY 4: DEADLIFT + POWER ──
+  if(d === 4){
+    var isDeload4 = (w===5||w===10);
+    var exercises4 = [];
+    if(isDeload4){
+      exercises4 = [
+        {name:'Box Jumps', format:'standard_sets', sets:2, reps:5, note:'BW only. Full reset between reps.'},
+        {name:dl, format:'percentage_sets', sets:makeSets(lower[w],D)},
+        {name:'Single Leg RDL', format:'standard_sets', sets:2, reps:'10 each leg', note:'BW only. Control the descent.'},
+        {name:'Steady State Cardio', format:'interval', note:'20 min easy.'}
+      ];
+    } else if(w<=4){
+      exercises4 = [
+        {name:w<=2?'Box Jumps':'Broad Jumps', format:'standard_sets', sets:4, reps:5, note:'Full reset between reps. Quality not speed.'},
+        {name:dl, format:'percentage_sets', sets:makeSets(lower[w],D), note:'Reset each rep. No touch-and-go. Brace hard.'},
+        {name:'Single Leg RDL / Ab Wheel Rollouts', format:'superset', sets:3, rest:90, movements:[{name:'Single Leg RDL (DB)',reps:'10 each leg'},{name:'Ab Wheel Rollouts',reps:'10'}]},
+        {name:'Sled Push', format:'standard_sets', sets:w<=2?4:w===3?5:4, reps:'20m '+(w<=2?'heavy':'speed'), note:'Record load/time. Rest 2-3 min between sets.'}
+      ];
+    } else if(w<=9){
+      exercises4 = [
+        {name:'Depth Drops into Broad Jump', format:'standard_sets', sets:w<=7?4:4, reps:5, note:'Step off box, land, immediately broad jump. Reactive.'},
+        {name:dl, format:'percentage_sets', sets:makeSets(lower[w],D), note:'Reset each rep. Drive the floor away.'},
+        {name:'Barbell Hip Thrust / Pallof Press', format:'superset', sets:3, rest:90, movements:[{name:'Barbell Hip Thrust',reps:'12'},{name:'Pallof Press',reps:'12 each side'}]},
+        {name:'Assault Bike or Row Tabata', format:'standard_sets', sets:1, reps:(w<=7?'8-10':w<=8?'10-12':'12-14')+' rounds (20s on / 10s off)', note:'All-out effort on the 20s.'}
+      ];
+    } else {
+      exercises4 = [
+        {name:'Kneeling Jumps', format:'standard_sets', sets:3, reps:5, note:'Drop to knees, explode up.'},
+        {name:dl, format:'percentage_sets', sets:makeSets(lower[w],D), note:'Peak week. Every rep counts.'},
+        {name:'Single Leg Hip Thrust / DB Side Bends', format:'superset', sets:3, rest:90, movements:[{name:'Single Leg Hip Thrust',reps:'10 each'},{name:'DB Side Bends',reps:'15 each'}]},
+        w===12
+          ? {name:'Tabata — Max Rounds', format:'standard_sets', sets:1, reps:'Max rounds (20s on / 10s off)', note:'Go until you drop.'}
+          : {name:'Sled Medley', format:'standard_sets', sets:1, reps:'Max effort', note:'Sled push + farmers carry + prowler. Record distance/time.'}
+      ];
+    }
+    return {name:'Deadlift + Power', week:w, day:d, exercises:exercises4};
+  }
+
+  return null;
+}
+
+// Handle max_reps_sets format (treated as standard for now)
+// ── Register SW ───────────────────────────────────────────────────
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('/phoenix-blab/sw.js');
+  });
+}
+</script>
+</body>
+</html>
